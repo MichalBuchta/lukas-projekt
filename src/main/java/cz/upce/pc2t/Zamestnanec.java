@@ -16,6 +16,22 @@ public abstract class Zamestnanec {
         this.rokNarozeni = rokNarozeni;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public String getJmeno() {
+        return jmeno;
+    }
+
+    public String getPrijmeni() {
+        return prijmeni;
+    }
+
+    public int getRokNarozeni() {
+        return rokNarozeni;
+    }
+
     public abstract String getSkupina();
 
     public abstract String popisDovednosti();
