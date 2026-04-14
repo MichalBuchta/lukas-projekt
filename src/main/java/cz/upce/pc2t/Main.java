@@ -25,6 +25,7 @@ public class Main {
                 case "5" -> zobrazitSpoluprace();
                 case "6" -> najdiSpolecneSpolupracovniky();
                 case "7" -> vypoctiRizikoveSkore();
+                case "8" -> odstranirZamestnance();
                 case "0" -> {
                     System.out.println("Ukončuji aplikaci...");
                     bezi = false;
@@ -46,6 +47,7 @@ public class Main {
         System.out.println("5. Zobrazit spolupráce zaměstnance");
         System.out.println("6. Najít společné spolupracovníky (Datový analytik)");
         System.out.println("7. Vypočítat rizikové skóre (Bezpečnostní specialista)");
+        System.out.println("8. Odstranit zaměstnance");
         System.out.println("0. Ukončit");
         System.out.print("Vaše volba: ");
     }
@@ -283,5 +285,36 @@ public class Main {
         double skore = specialista.vypoctiRizikoveSkore();
         System.out.printf("Rizikové skóre pro %s %s: %.2f%n",
                 specialista.getJmeno(), specialista.getPrijmeni(), skore);
+    }
+
+    private static void odstranirZamestnance() {
+        System.out.print("ID zaměstnance k odstranění: ");
+        int id;
+        try {
+            id = Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Chyba: Neplatné ID.");
+            return;
+        }
+
+        Zamestnanec z = databaze.najitPodleId(id);
+        if (z == null) {
+            System.out.println("Chyba: Zaměstnanec nenalezen.");
+            return;
+        }
+
+        System.out.printf("Jste si jistí, že chcete odstranit %s %s (ID: %d)? (ano/ne): ",
+                z.getJmeno(), z.getPrijmeni(), z.getId());
+        String potvrzeni = scanner.nextLine().trim();
+
+        if ("ano".equalsIgnoreCase(potvrzeni)) {
+            if (databaze.odstranit(id)) {
+                System.out.println("Zaměstnanec byl odstraněn včetně všech vazeb.");
+            } else {
+                System.out.println("Chyba: Zaměstnance se nepodařilo odstranit.");
+            }
+        } else {
+            System.out.println("Operace byla zrušena.");
+        }
     }
 }
