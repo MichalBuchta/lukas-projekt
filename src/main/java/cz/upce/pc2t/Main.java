@@ -24,6 +24,7 @@ public class Main {
                 case "4" -> pridatSpolupraci();
                 case "5" -> zobrazitSpoluprace();
                 case "6" -> najdiSpolecneSpolupracovniky();
+                case "7" -> vypoctiRizikoveSkore();
                 case "0" -> {
                     System.out.println("Ukončuji aplikaci...");
                     bezi = false;
@@ -44,6 +45,7 @@ public class Main {
         System.out.println("4. Přidat spolupráci mezi zaměstnanci");
         System.out.println("5. Zobrazit spolupráce zaměstnance");
         System.out.println("6. Najít společné spolupracovníky (Datový analytik)");
+        System.out.println("7. Vypočítat rizikové skóre (Bezpečnostní specialista)");
         System.out.println("0. Ukončit");
         System.out.print("Vaše volba: ");
     }
@@ -255,5 +257,31 @@ public class Main {
             System.out.printf("  ID: %d | %s %s | Skupiny: %s%n",
                     z.getId(), z.getJmeno(), z.getPrijmeni(), z.getSkupina());
         }
+    }
+
+    private static void vypoctiRizikoveSkore() {
+        System.out.print("ID bezpečnostního specialisty: ");
+        int id;
+        try {
+            id = Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Chyba: Neplatné ID.");
+            return;
+        }
+
+        Zamestnanec zamestnanec = databaze.najitPodleId(id);
+        if (zamestnanec == null) {
+            System.out.println("Chyba: Zaměstnanec nenalezen.");
+            return;
+        }
+
+        if (!(zamestnanec instanceof SecuritySpecialist specialista)) {
+            System.out.println("Chyba: Zaměstnanec není bezpečnostní specialista.");
+            return;
+        }
+
+        double skore = specialista.vypoctiRizikoveSkore();
+        System.out.printf("Rizikové skóre pro %s %s: %.2f%n",
+                specialista.getJmeno(), specialista.getPrijmeni(), skore);
     }
 }
