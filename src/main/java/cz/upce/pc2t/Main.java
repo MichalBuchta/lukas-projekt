@@ -29,6 +29,7 @@ public class Main {
                 case "8" -> odstranirZamestnance();
                 case "9" -> vyhledatZamestnance();
                 case "10" -> vypsatAbecedne();
+                case "11" -> zobrazitiStatistiky();
                 case "0" -> {
                     System.out.println("Ukončuji aplikaci...");
                     bezi = false;
@@ -53,6 +54,7 @@ public class Main {
         System.out.println("8. Odstranit zaměstnance");
         System.out.println("9. Vyhledat zaměstnance podle ID");
         System.out.println("10. Vypsat zaměstnance abecedně");
+        System.out.println("11. Zobrazit statistiky");
         System.out.println("0. Ukončit");
         System.out.print("Vaše volba: ");
     }
@@ -396,6 +398,23 @@ public class Main {
                 System.out.printf("  ID: %d | %s %s | Rok: %d | Spolupráce: %d%n",
                         z.getId(), z.getJmeno(), z.getPrijmeni(), z.getRokNarozeni(), z.getSpoluprace().size());
             }
+        }
+    }
+
+    private static void zobrazitiStatistiky() {
+        System.out.println("--- Statistiky databáze ---");
+
+        Zamestnanec nejVic = databaze.naleziNejviceSpolupracovniku();
+        if (nejVic != null) {
+            System.out.printf("Zaměstnanec s nejvíce vazbami: %s %s (ID: %d) - %d vazeb%n",
+                    nejVic.getJmeno(), nejVic.getPrijmeni(), nejVic.getId(), nejVic.getSpoluprace().size());
+        }
+
+        UrovenSpoluprace prevaziJici = databaze.prevaziJiciUroven();
+        if (prevaziJici != null) {
+            System.out.printf("Převažující úroveň spolupráce: %s%n", prevaziJici);
+        } else {
+            System.out.println("Žádné spolupráce v databázi.");
         }
     }
 }
