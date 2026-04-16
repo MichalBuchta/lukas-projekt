@@ -160,4 +160,15 @@ public class DatabazZamestnancu {
 
         return statistiky;
     }
+
+    public boolean existujeZamestnnanec(String jmeno, String prijmeni, int rokNarozeni) {
+        for (Zamestnanec z : zamestnanci.values()) {
+            if (z.getJmeno().equalsIgnoreCase(jmeno) &&
+                    z.getPrijmeni().equalsIgnoreCase(prijmeni) &&
+                    z.getRokNarozeni() == rokNarozeni) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

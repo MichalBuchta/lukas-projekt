@@ -78,6 +78,19 @@ public class Main {
         int rokNarozeni;
         try {
             rokNarozeni = Integer.parseInt(scanner.nextLine().trim());
+            int letosniRok = java.time.Year.now().getValue();
+            if (rokNarozeni > letosniRok) {
+                System.out.println("Chyba: Rok narození nemůže být v budoucnosti.");
+                return;
+            }
+            if (rokNarozeni < letosniRok - 100) {
+                System.out.println("Chyba: Rok narození je příliš starý (max 100 let).");
+                return;
+            }
+            if (rokNarozeni < 1900) {
+                System.out.println("Chyba: Rok narození musí být nejméně 1900.");
+                return;
+            }
         } catch (NumberFormatException e) {
             System.out.println("Chyba: Neplatný rok narození.");
             return;
@@ -91,6 +104,12 @@ public class Main {
                 System.out.println("Chyba: Neplatný typ zaměstnance.");
                 return;
             }
+        }
+
+        if (databaze.existujeZamestnnanec(jmeno, prijmeni, rokNarozeni)) {
+            System.out.printf("Chyba: Zaměstnanec %s %s (nar. %d) již existuje v databázi.%n",
+                    jmeno, prijmeni, rokNarozeni);
+            return;
         }
 
         databaze.pridatZamestnance(zamestnanec);
