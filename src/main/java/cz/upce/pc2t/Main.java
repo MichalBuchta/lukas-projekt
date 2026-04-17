@@ -33,6 +33,7 @@ public class Main {
                 case "11" -> zobrazitiStatistiky();
                 case "12" -> zobrazitPoctySkupin();
                 case "13" -> ulozitDoSouboru();
+                case "14" -> nacistZeSouboru();
                 case "0" -> {
                     System.out.println("Ukončuji aplikaci...");
                     bezi = false;
@@ -60,6 +61,7 @@ public class Main {
         System.out.println("11. Zobrazit statistiky");
         System.out.println("12. Zobrazit počty zaměstnanců ve skupinách");
         System.out.println("13. Uložit zaměstnance do souboru");
+        System.out.println("14. Načíst zaměstnance ze souboru");
         System.out.println("0. Ukončit");
         System.out.print("Vaše volba: ");
     }
@@ -471,6 +473,22 @@ public class Main {
             System.out.printf("Uloženo %d zaměstnanců do souboru '%s'.%n", pocet, soubor);
         } else {
             System.out.println("Chyba při ukládání do souboru.");
+        }
+    }
+
+    private static void nacistZeSouboru() {
+        System.out.print("Název souboru (Enter pro výchozí 'zamestnanci.txt'): ");
+        String soubor = scanner.nextLine().trim();
+        if (soubor.isEmpty()) {
+            soubor = ZAMESTNANCI_SOUBOR;
+        }
+
+        int pocet = FileIO.nacistZamestnance(soubor, databaze);
+        if (pocet > 0) {
+            System.out.printf("Načteno %d zaměstnanců ze souboru '%s'.%n", pocet, soubor);
+            databaze.obnoviPocitadloID();
+        } else {
+            System.out.println("Chyba při načítání ze souboru.");
         }
     }
 }
