@@ -8,6 +8,7 @@ public class Main {
 
     private static final DatabazZamestnancu databaze = new DatabazZamestnancu();
     private static final Scanner scanner = new Scanner(System.in);
+    private static final String ZAMESTNANCI_SOUBOR = "zamestnanci.txt";
 
     public static void main(String[] args) {
         System.out.println("=== Databáze zaměstnanců ===");
@@ -31,6 +32,7 @@ public class Main {
                 case "10" -> vypsatAbecedne();
                 case "11" -> zobrazitiStatistiky();
                 case "12" -> zobrazitPoctySkupin();
+                case "13" -> ulozitDoSouboru();
                 case "0" -> {
                     System.out.println("Ukončuji aplikaci...");
                     bezi = false;
@@ -57,6 +59,7 @@ public class Main {
         System.out.println("10. Vypsat zaměstnance abecedně");
         System.out.println("11. Zobrazit statistiky");
         System.out.println("12. Zobrazit počty zaměstnanců ve skupinách");
+        System.out.println("13. Uložit zaměstnance do souboru");
         System.out.println("0. Ukončit");
         System.out.print("Vaše volba: ");
     }
@@ -454,5 +457,20 @@ public class Main {
 
         int celkem = databaze.pocetZamestnancu();
         System.out.printf("Celkem: %d%n", celkem);
+    }
+
+    private static void ulozitDoSouboru() {
+        System.out.print("Název souboru (Enter pro výchozí 'zamestnanci.txt'): ");
+        String soubor = scanner.nextLine().trim();
+        if (soubor.isEmpty()) {
+            soubor = ZAMESTNANCI_SOUBOR;
+        }
+
+        int pocet = FileIO.ulozitVsechny(soubor, databaze);
+        if (pocet > 0) {
+            System.out.printf("Uloženo %d zaměstnanců do souboru '%s'.%n", pocet, soubor);
+        } else {
+            System.out.println("Chyba při ukládání do souboru.");
+        }
     }
 }
