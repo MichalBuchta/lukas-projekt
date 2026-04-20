@@ -6,14 +6,25 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Správce databáze zaměstnanců v paměti.
+ * Umožňuje přidávání zaměstnanců, vyhledávání a správu spolupráce.
+ */
 public class DatabazZamestnancu {
 
+    /** Mapa zaměstnanců indexovaná podle ID pro rychlý přístup. */
     private final Map<Integer, Zamestnanec> zamestnanci;
 
     public DatabazZamestnancu() {
         this.zamestnanci = new HashMap<>();
     }
 
+    /**
+     * Přidá zaměstnance do databáze.
+     *
+     * @param zamestnanec zaměstnanec k přidání
+     * @return true pokud byl zaměstnanec přidán, false pokud ID již existuje
+     */
     public boolean pridatZamestnance(Zamestnanec zamestnanec) {
         if (zamestnanci.containsKey(zamestnanec.getId())) {
             return false;
@@ -22,28 +33,45 @@ public class DatabazZamestnancu {
         return true;
     }
 
+    /**
+     * Najde zaměstnance podle ID.
+     *
+     * @param id ID zaměstnance
+     * @return nalezený zaměstnanec nebo null
+     */
     public Zamestnanec najitPodleId(int id) {
         return zamestnanci.get(id);
     }
 
+    /**
+     * Vrátí seznam všech zaměstnanců.
+     *
+     * @return seznam zaměstnanců
+     */
     public List<Zamestnanec> vsichniZamestnanci() {
         return new ArrayList<>(zamestnanci.values());
     }
 
-    public int pocetZamestnancu() {
-        return zamestnanci.size();
-    }
-
+    /**
+     * Obnoví počítadlo ID na základě maximálního ID v databázi.
+     * Měl by se volat po načtení dat ze souboru nebo databáze.
+     */
     public void obnoviPocitadloID() {
         if (zamestnanci.isEmpty()) {
             Zamestnanec.resetIdPocitadlo();
             return;
         }
-
+        
         int maxId = zamestnanci.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
         Zamestnanec.nastavitDalsiId(maxId + 1);
     }
 
+    /**
+     * Vrátí seznam zaměstnanců podle skupiny (typu).
+     *
+     * @param skupina název skupiny
+     * @return filtrovaný seznam zaměstnanců
+     */
     public List<Zamestnanec> zamestnanciPodleSkupiny(String skupina) {
         List<Zamestnanec> vysledek = new ArrayList<>();
         for (Zamestnanec z : zamestnanci.values()) {
@@ -54,22 +82,17 @@ public class DatabazZamestnancu {
         return vysledek;
     }
 
-    public boolean odstranit(int id) {
-        Zamestnanec z = zamestnanci.remove(id);
-        if (z == null) {
-            return false;
-        }
-
-        for (Zamestnanec zamestnanec : zamestnanci.values()) {
-            zamestnanec.getSpoluprace().removeIf(s -> s.getSpolupracovnik().getId() == id);
-        }
-
-        return true;
-    }
-
+    /**
+     * Přidá obousměrnou spolupráci mezi dvěma zaměstnanci.
+     *
+     * @param id1    ID prvního zaměstnance
+     * @param id2    ID druhého zaměstnance
+     * @param uroven úroveň spolupráce
+     * @return true pokud byla spolupráce úspěšně přidána
+     */
     public boolean pridatSpolupraci(int id1, int id2, UrovenSpoluprace uroven) {
         if (id1 == id2) {
-            return false;
+            return false; // Zaměstnanec se nemůže spolupracovat sám se sebou
         }
 
         Zamestnanec z1 = najitPodleId(id1);
@@ -79,9 +102,10 @@ public class DatabazZamestnancu {
             return false;
         }
 
+        // Kontrola, zda spolupráce již neexistuje
         for (Spoluprace s : z1.getSpoluprace()) {
             if (s.getSpolupracovnik().getId() == id2) {
-                return false;
+                return false; // Spolupráce již existuje
             }
         }
 
@@ -90,18 +114,63 @@ public class DatabazZamestnancu {
         return true;
     }
 
+    /**
+     * Vrátí celkový počet zaměstnanců v databázi.
+     *
+     * @return počet zaměstnanců
+     */
+    public int pocetZamestnancu() {
+        return zamestnanci.size();
+    }
+
+    /**
+     * Odstraní zaměstnance z databáze včetně všech vazeb.
+     *
+     * @param id ID zaměstnance k odstranění
+     * @return true pokud byl zaměstnanec odstraněn, false pokud neexistuje
+     */
+    public boolean odstranit(int id) {
+        Zamestnanec z = zamestnanci.remove(id);
+        if (z == null) {
+            return false;
+        }
+
+        // Odstraní všechny vazby s tímto zaměstnancem
+        for (Zamestnanec zamestnanec : zamestnanci.values()) {
+            zamestnanec.getSpoluprace().removeIf(s -> s.getSpolupracovnik().getId() == id);
+        }
+
+        return true;
+    }
+
+    /**
+     * Vrátí zaměstnance seřazené abecedně podle příjmení.
+     *
+     * @return seřazený seznam zaměstnanců
+     */
     public List<Zamestnanec> vsichniAbecedne() {
         List<Zamestnanec> seznam = new ArrayList<>(zamestnanci.values());
         seznam.sort((a, b) -> a.getPrijmeni().compareTo(b.getPrijmeni()));
         return seznam;
     }
 
+    /**
+     * Vrátí zaměstnance skupiny seřazené abecedně podle příjmení.
+     *
+     * @param skupina název skupiny
+     * @return seřazený seznam zaměstnanců
+     */
     public List<Zamestnanec> skupinaPodleAbecedy(String skupina) {
         List<Zamestnanec> seznam = zamestnanciPodleSkupiny(skupina);
         seznam.sort((a, b) -> a.getPrijmeni().compareTo(b.getPrijmeni()));
         return seznam;
     }
 
+    /**
+     * Vrátí počet zaměstnanců v jednotlivých skupinách.
+     *
+     * @return mapu skupiny -> počet zaměstnanců
+     */
     public Map<String, Integer> poctyPodleSkupin() {
         Map<String, Integer> pocty = new HashMap<>();
         for (Zamestnanec z : zamestnanci.values()) {
@@ -111,12 +180,22 @@ public class DatabazZamestnancu {
         return pocty;
     }
 
+    /**
+     * Vrátí zaměstnance s nejvíce vazbami.
+     *
+     * @return zaměstnanec s nejvíce vazbami nebo null pokud je databáze prázdná
+     */
     public Zamestnanec naleziNejviceSpolupracovniku() {
         return zamestnanci.values().stream()
                 .max((a, b) -> Integer.compare(a.getSpoluprace().size(), b.getSpoluprace().size()))
                 .orElse(null);
     }
 
+    /**
+     * Vrátí převažující úroveň spolupráce v databázi.
+     *
+     * @return převažující úroveň nebo null pokud žádné nejsou
+     */
     public UrovenSpoluprace prevaziJiciUroven() {
         Map<UrovenSpoluprace, Integer> pocty = new HashMap<>();
 
@@ -134,6 +213,12 @@ public class DatabazZamestnancu {
         return Collections.max(pocty.entrySet(), Map.Entry.comparingByValue()).getKey();
     }
 
+    /**
+     * Vrátí statistiky pro zaměstnance.
+     *
+     * @param id ID zaměstnance
+     * @return mapu se statistikami nebo null pokud zaměstnanec neexistuje
+     */
     public Map<String, Object> ziskejStatistikyZamestnance(int id) {
         Zamestnanec z = najitPodleId(id);
         if (z == null) {
@@ -148,6 +233,7 @@ public class DatabazZamestnancu {
         statistiky.put("rokNarozeni", z.getRokNarozeni());
         statistiky.put("pocetSpoluprace", z.getSpoluprace().size());
 
+        // Počty podle úrovně
         Map<UrovenSpoluprace, Integer> poctyUroven = new HashMap<>();
         for (Spoluprace s : z.getSpoluprace()) {
             UrovenSpoluprace uroven = s.getUroven();
@@ -155,6 +241,7 @@ public class DatabazZamestnancu {
         }
         statistiky.put("poctyUroven", poctyUroven);
 
+        // Průměrné skóre (1=špatná, 2=průměrná, 3=dobrá)
         if (!z.getSpoluprace().isEmpty()) {
             double soucet = 0;
             for (Spoluprace s : z.getSpoluprace()) {
@@ -171,6 +258,14 @@ public class DatabazZamestnancu {
         return statistiky;
     }
 
+    /**
+     * Kontroluje, zda zaměstnanec s danými údaji již existuje.
+     *
+     * @param jmeno jméno
+     * @param prijmeni příjmení
+     * @param rokNarozeni rok narození
+     * @return true pokud zaměstnanec existuje
+     */
     public boolean existujeZamestnnanec(String jmeno, String prijmeni, int rokNarozeni) {
         for (Zamestnanec z : zamestnanci.values()) {
             if (z.getJmeno().equalsIgnoreCase(jmeno) &&

@@ -6,15 +6,26 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
+/**
+ * Třída pro práci se soubory zaměstnanců.
+ * Umožňuje načítání a ukládání zaměstnanců do textových souborů.
+ */
 public class FileIO {
 
     private static final String DELIMITER = "||";
 
+    /**
+     * Uloží zaměstnance do souboru (připojí k existujícímu).
+     *
+     * @param filePath cesta k souboru
+     * @param zamestnanec zaměstnanec k uložení
+     * @return true pokud se podařilo uložit, false pokud se vyskytla chyba
+     */
     public static boolean ulozitZamestnance(String filePath, Zamestnanec zamestnanec) {
         try {
             Path path = Paths.get(filePath).toAbsolutePath();
             Files.createDirectories(path.getParent());
-
+            
             try (PrintWriter writer = new PrintWriter(new FileWriter(filePath, true))) {
                 String radka = formatujZamestnance(zamestnanec);
                 writer.println(radka);
@@ -27,6 +38,13 @@ public class FileIO {
         }
     }
 
+    /**
+     * Nahraje zaměstnance ze souboru do databáze.
+     *
+     * @param filePath cesta k souboru
+     * @param databaze databáze pro přidání zaměstnanců
+     * @return počet načtených zaměstnanců
+     */
     public static int nacistZamestnance(String filePath, DatabazZamestnancu databaze) {
         int pocet = 0;
         Path path = Paths.get(filePath).toAbsolutePath();
@@ -55,11 +73,18 @@ public class FileIO {
         return pocet;
     }
 
+    /**
+     * Uloží všechny zaměstnance do souboru (přepíše starý soubor).
+     *
+     * @param filePath cesta k souboru
+     * @param databaze databáze se zaměstnanci
+     * @return počet uložených zaměstnanců
+     */
     public static int ulozitVsechny(String filePath, DatabazZamestnancu databaze) {
         try {
             Path path = Paths.get(filePath).toAbsolutePath();
             Files.createDirectories(path.getParent());
-
+            
             try (PrintWriter writer = new PrintWriter(new FileWriter(filePath, false))) {
                 List<Zamestnanec> seznam = databaze.vsichniZamestnanci();
                 for (Zamestnanec z : seznam) {
@@ -77,11 +102,23 @@ public class FileIO {
         }
     }
 
+    /**
+     * Formátuje zaměstnance pro uložení do souboru.
+     *
+     * @param z zaměstnanec
+     * @return formátovaný řetězec
+     */
     private static String formatujZamestnance(Zamestnanec z) {
         String typ = (z instanceof DataAnalyst) ? "DA" : "SS";
         return typ + DELIMITER + z.getId() + DELIMITER + z.getJmeno() + DELIMITER + z.getPrijmeni() + DELIMITER + z.getRokNarozeni();
     }
 
+    /**
+     * Parsuje řetězec a vytvoří zaměstnance.
+     *
+     * @param radka textový řetězec
+     * @return zaměstnanec nebo null pokud parsování selhalo
+     */
     private static Zamestnanec parsujZamestnance(String radka) {
         try {
             String[] casti = radka.split("\\" + DELIMITER);

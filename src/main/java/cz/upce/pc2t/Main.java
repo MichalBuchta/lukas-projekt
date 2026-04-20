@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+/**
+ * Hlavní třída aplikace s konzolovou nabídkou (CLI).
+ * Umožňuje správu zaměstnanců a jejich spolupráce.
+ */
 public class Main {
 
     private static final DatabazZamestnancu databaze = new DatabazZamestnancu();
@@ -14,8 +18,10 @@ public class Main {
         System.out.println("=== Databáze zaměstnanců ===");
         System.out.println();
 
+        // Inicializujeme SQL databázi
         Database.inicializovat();
 
+        // Pokusíme se načíst data z SQL databáze
         if (databaze.pocetZamestnancu() == 0) {
             int nacten = Database.nacistVsechny(databaze);
             if (nacten > 0) {
@@ -44,12 +50,14 @@ public class Main {
                 case "13" -> ulozitDoSouboru();
                 case "14" -> nacistZeSouboru();
                 case "0" -> {
+                    // Uložíme všechna data do SQL databáze
                     int ulozeno = Database.ulozitVsechny(databaze);
                     System.out.printf("Uloženo %d zaměstnanců do databáze.%n", ulozeno);
-
+                    
+                    // Uložíme také do souboru
                     int ulozeno_soubor = FileIO.ulozitVsechny(ZAMESTNANCI_SOUBOR, databaze);
                     System.out.printf("Uloženo %d zaměstnanců do souboru '%s'.%n", ulozeno_soubor, ZAMESTNANCI_SOUBOR);
-
+                    
                     System.out.println("Ukončuji aplikaci...");
                     bezi = false;
                 }
@@ -61,6 +69,9 @@ public class Main {
         scanner.close();
     }
 
+    /**
+     * Zobrazí hlavní nabídku.
+     */
     private static void zobrazitMenu() {
         System.out.println("--- Hlavní nabídka ---");
         System.out.println("1. Přidat zaměstnance");
@@ -81,6 +92,9 @@ public class Main {
         System.out.print("Vaše volba: ");
     }
 
+    /**
+     * Přidá nového zaměstnance do databáze.
+     */
     private static void pridatZamestnance() {
         System.out.println("Typ zaměstnance:");
         System.out.println("1. Datový analytik");
@@ -126,6 +140,7 @@ public class Main {
             }
         }
 
+        // Kontrola na duplikáty
         if (databaze.existujeZamestnnanec(jmeno, prijmeni, rokNarozeni)) {
             System.out.printf("Chyba: Zaměstnanec %s %s (nar. %d) již existuje v databázi.%n",
                     jmeno, prijmeni, rokNarozeni);
@@ -136,6 +151,9 @@ public class Main {
         System.out.printf("Zaměstnanec přidán: %s (ID: %d)%n", zamestnanec, zamestnanec.getId());
     }
 
+    /**
+     * Vypíše všechny zaměstnance v databázi.
+     */
     private static void vypsatVsechny() {
         List<Zamestnanec> seznam = databaze.vsichniZamestnanci();
         if (seznam.isEmpty()) {
@@ -150,6 +168,9 @@ public class Main {
         }
     }
 
+    /**
+     * Vypíše zaměstnance filtrované podle skupiny.
+     */
     private static void vypsatPodleSkupiny() {
         System.out.println("Vyberte skupinu:");
         System.out.println("1. Datový analytik");
@@ -180,6 +201,9 @@ public class Main {
         }
     }
 
+    /**
+     * Přidá spolupráci mezi dvěma zaměstnanci.
+     */
     private static void pridatSpolupraci() {
         System.out.print("ID prvního zaměstnance: ");
         int id1;
@@ -229,6 +253,9 @@ public class Main {
         }
     }
 
+    /**
+     * Zobrazí spolupráce konkrétního zaměstnance.
+     */
     private static void zobrazitSpoluprace() {
         System.out.print("ID zaměstnance: ");
         int id;
@@ -263,6 +290,9 @@ public class Main {
         }
     }
 
+    /**
+     * Najde společné spolupracovníky dvou datových analytiků.
+     */
     private static void najdiSpolecneSpolupracovniky() {
         System.out.print("ID prvního datového analytika: ");
         int id1;
@@ -309,6 +339,9 @@ public class Main {
         }
     }
 
+    /**
+     * Vypočítá rizikové skóre bezpečnostního specialisty.
+     */
     private static void vypoctiRizikoveSkore() {
         System.out.print("ID bezpečnostního specialisty: ");
         int id;
@@ -335,6 +368,9 @@ public class Main {
                 specialista.getJmeno(), specialista.getPrijmeni(), skore);
     }
 
+    /**
+     * Odstraní zaměstnance z databáze.
+     */
     private static void odstranirZamestnance() {
         System.out.print("ID zaměstnance k odstranění: ");
         int id;
@@ -366,6 +402,9 @@ public class Main {
         }
     }
 
+    /**
+     * Vyhledá zaměstnance podle ID a zobrazí detaily.
+     */
     private static void vyhledatZamestnance() {
         System.out.print("ID zaměstnance: ");
         int id;
@@ -403,6 +442,9 @@ public class Main {
         }
     }
 
+    /**
+     * Vypíše zaměstnance abecedně podle příjmení.
+     */
     private static void vypsatAbecedne() {
         System.out.println("1. Všichni zaměstnanci");
         System.out.println("2. Datový analytik");
@@ -442,15 +484,20 @@ public class Main {
         }
     }
 
+    /**
+     * Zobrazí statistiky databáze.
+     */
     private static void zobrazitiStatistiky() {
         System.out.println("--- Statistiky databáze ---");
 
+        // Zaměstnanec s nejvíce vazbami
         Zamestnanec nejVic = databaze.naleziNejviceSpolupracovniku();
         if (nejVic != null) {
             System.out.printf("Zaměstnanec s nejvíce vazbami: %s %s (ID: %d) - %d vazeb%n",
                     nejVic.getJmeno(), nejVic.getPrijmeni(), nejVic.getId(), nejVic.getSpoluprace().size());
         }
 
+        // Převažující úroveň spolupráce
         UrovenSpoluprace prevaziJici = databaze.prevaziJiciUroven();
         if (prevaziJici != null) {
             System.out.printf("Převažující úroveň spolupráce: %s%n", prevaziJici);
@@ -459,6 +506,9 @@ public class Main {
         }
     }
 
+    /**
+     * Zobrazí počet zaměstnanců ve skupinách.
+     */
     private static void zobrazitPoctySkupin() {
         System.out.println("--- Počty zaměstnanců ve skupinách ---");
         Map<String, Integer> pocty = databaze.poctyPodleSkupin();
@@ -476,6 +526,9 @@ public class Main {
         System.out.printf("Celkem: %d%n", celkem);
     }
 
+    /**
+     * Uloží zaměstnance do textového souboru.
+     */
     private static void ulozitDoSouboru() {
         System.out.print("Název souboru (Enter pro výchozí 'zamestnanci.txt'): ");
         String soubor = scanner.nextLine().trim();
@@ -491,6 +544,9 @@ public class Main {
         }
     }
 
+    /**
+     * Načte zaměstnance z textového souboru.
+     */
     private static void nacistZeSouboru() {
         System.out.print("Název souboru (Enter pro výchozí 'zamestnanci.txt'): ");
         String soubor = scanner.nextLine().trim();
