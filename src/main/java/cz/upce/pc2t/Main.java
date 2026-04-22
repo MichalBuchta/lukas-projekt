@@ -40,15 +40,14 @@ public class Main {
                 case "3" -> vypsatPodleSkupiny();
                 case "4" -> pridatSpolupraci();
                 case "5" -> zobrazitSpoluprace();
-                case "6" -> najdiSpolecneSpolupracovniky();
-                case "7" -> vypoctiRizikoveSkore();
-                case "8" -> odstranirZamestnance();
-                case "9" -> vyhledatZamestnance();
-                case "10" -> vypsatAbecedne();
-                case "11" -> zobrazitiStatistiky();
-                case "12" -> zobrazitPoctySkupin();
-                case "13" -> ulozitDoSouboru();
-                case "14" -> nacistZeSouboru();
+                case "6" -> spustitDovednost();
+                case "7" -> odstranirZamestnance();
+                case "8" -> vyhledatZamestnance();
+                case "9" -> vypsatAbecedne();
+                case "10" -> zobrazitiStatistiky();
+                case "11" -> zobrazitPoctySkupin();
+                case "12" -> ulozitDoSouboru();
+                case "13" -> nacistZeSouboru();
                 case "0" -> {
                     // Uložíme všechna data do SQL databáze
                     int ulozeno = Database.ulozitVsechny(databaze);
@@ -79,15 +78,14 @@ public class Main {
         System.out.println("3. Vypsat zaměstnance podle skupiny");
         System.out.println("4. Přidat spolupráci mezi zaměstnanci");
         System.out.println("5. Zobrazit spolupráce zaměstnance");
-        System.out.println("6. Najít společné spolupracovníky (Datový analytik)");
-        System.out.println("7. Vypočítat rizikové skóre (Bezpečnostní specialista)");
-        System.out.println("8. Odstranit zaměstnance");
-        System.out.println("9. Vyhledat zaměstnance podle ID");
-        System.out.println("10. Vypsat zaměstnance abecedně");
-        System.out.println("11. Zobrazit statistiky");
-        System.out.println("12. Zobrazit počty zaměstnanců ve skupinách");
-        System.out.println("13. Uložit zaměstnance do souboru");
-        System.out.println("14. Načíst zaměstnance ze souboru");
+        System.out.println("6. Spustit dovednost zaměstnance");
+        System.out.println("7. Odstranit zaměstnance");
+        System.out.println("8. Vyhledat zaměstnance podle ID");
+        System.out.println("9. Vypsat zaměstnance abecedně");
+        System.out.println("10. Zobrazit statistiky");
+        System.out.println("11. Zobrazit počty zaměstnanců ve skupinách");
+        System.out.println("12. Uložit zaměstnance do souboru");
+        System.out.println("13. Načíst zaměstnance ze souboru");
         System.out.println("0. Ukončit (uloží data do SQL databáze)");
         System.out.print("Vaše volba: ");
     }
@@ -291,59 +289,10 @@ public class Main {
     }
 
     /**
-     * Najde společné spolupracovníky dvou datových analytiků.
+     * Spustí dovednost zaměstnance podle jeho skupiny (bod e zadání).
      */
-    private static void najdiSpolecneSpolupracovniky() {
-        System.out.print("ID prvního datového analytika: ");
-        int id1;
-        try {
-            id1 = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Chyba: Neplatné ID.");
-            return;
-        }
-
-        System.out.print("ID druhého zaměstnance: ");
-        int id2;
-        try {
-            id2 = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Chyba: Neplatné ID.");
-            return;
-        }
-
-        Zamestnanec z1 = databaze.najitPodleId(id1);
-        Zamestnanec z2 = databaze.najitPodleId(id2);
-
-        if (z1 == null || z2 == null) {
-            System.out.println("Chyba: Zaměstnanec nenalezen.");
-            return;
-        }
-
-        if (!(z1 instanceof DataAnalyst analytik)) {
-            System.out.println("Chyba: První zaměstnanec není datový analytik.");
-            return;
-        }
-
-        List<Zamestnanec> spolecni = analytik.najdiSpolecneSpolupracovniky(z2);
-        if (spolecni.isEmpty()) {
-            System.out.println("Žádní společní spolupracovníci nebyli nalezeni.");
-            return;
-        }
-
-        System.out.printf("--- Společní spolupracovníci mezi %s (ID: %d) a %s (ID: %d) --- (%d)%n",
-                z1.getJmeno(), z1.getId(), z2.getJmeno(), z2.getId(), spolecni.size());
-        for (Zamestnanec z : spolecni) {
-            System.out.printf("  ID: %d | %s %s | Skupiny: %s%n",
-                    z.getId(), z.getJmeno(), z.getPrijmeni(), z.getSkupina());
-        }
-    }
-
-    /**
-     * Vypočítá rizikové skóre bezpečnostního specialisty.
-     */
-    private static void vypoctiRizikoveSkore() {
-        System.out.print("ID bezpečnostního specialisty: ");
+    private static void spustitDovednost() {
+        System.out.print("ID zaměstnance: ");
         int id;
         try {
             id = Integer.parseInt(scanner.nextLine().trim());
@@ -352,20 +301,30 @@ public class Main {
             return;
         }
 
-        Zamestnanec zamestnanec = databaze.najitPodleId(id);
-        if (zamestnanec == null) {
+        Zamestnanec z = databaze.najitPodleId(id);
+        if (z == null) {
             System.out.println("Chyba: Zaměstnanec nenalezen.");
             return;
         }
 
-        if (!(zamestnanec instanceof SecuritySpecialist specialista)) {
-            System.out.println("Chyba: Zaměstnanec není bezpečnostní specialista.");
-            return;
-        }
+        System.out.printf("--- Dovednost: %s (%s %s) ---%n",
+                z.getSkupina(), z.getJmeno(), z.getPrijmeni());
 
-        double skore = specialista.vypoctiRizikoveSkore();
-        System.out.printf("Rizikové skóre pro %s %s: %.2f%n",
-                specialista.getJmeno(), specialista.getPrijmeni(), skore);
+        if (z instanceof DataAnalyst analytik) {
+            Zamestnanec nejlepsi = analytik.najdiSpolupracovnikaSNejvicSpolecnymi();
+            if (nejlepsi == null) {
+                System.out.println("Žádný spolupracovník se společnými kontakty.");
+            } else {
+                int pocet = analytik.pocetSpolecnychSpolupracovniku(nejlepsi);
+                System.out.printf("Spolupracovník s nejvíce společnými: %s %s (ID: %d) - %d společných%n",
+                        nejlepsi.getJmeno(), nejlepsi.getPrijmeni(), nejlepsi.getId(), pocet);
+            }
+        } else if (z instanceof SecuritySpecialist specialista) {
+            double skore = specialista.vypoctiRizikoveSkore();
+            System.out.printf("Rizikové skóre: %.2f%n", skore);
+        } else {
+            System.out.println("Pro tuto skupinu není definována žádná dovednost.");
+        }
     }
 
     /**
