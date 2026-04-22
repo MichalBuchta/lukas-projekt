@@ -1,8 +1,6 @@
 package cz.upce.pc2t;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -45,26 +43,47 @@ public class DataAnalyst extends Zamestnanec {
     }
 
     /**
-     * Najde společné spolupracovníky s jiným zaměstnancem.
-     * (Zástupná logika – bude rozšířena v další fázi.)
+     * Najde mezi vlastními spolupracovníky toho, se kterým sdílí nejvíc
+     * společných dalších spolupracovníků.
      *
-     * @param druhy druhý zaměstnanec pro porovnání
-     * @return seznam společných spolupracovníků
+     * @return spolupracovník s nejvíce společnými nebo null
      */
-    public List<Zamestnanec> najdiSpolecneSpolupracovniky(Zamestnanec druhy) {
-        Set<Integer> mojeIds = new HashSet<>();
-        for (Spoluprace s : this.getSpoluprace()) {
-            mojeIds.add(s.getSpolupracovnik().getId());
+    public Zamestnanec najdiSpolupracovnikaSNejvicSpolecnymi() {
+        if (getSpoluprace().isEmpty()) {
+            return null;
         }
-
-        List<Zamestnanec> spolecni = new ArrayList<>();
-        Set<Integer> pridani = new HashSet<>();
-        for (Spoluprace s : druhy.getSpoluprace()) {
-            int id = s.getSpolupracovnik().getId();
-            if (mojeIds.contains(id) && pridani.add(id)) {
-                spolecni.add(s.getSpolupracovnik());
+        Zamestnanec nejlepsi = null;
+        int maxPocet = 0;
+        for (Spoluprace s : getSpoluprace()) {
+            Zamestnanec kolega = s.getSpolupracovnik();
+            int pocet = pocetSpolecnychSpolupracovniku(kolega);
+            if (pocet > maxPocet) {
+                maxPocet = pocet;
+                nejlepsi = kolega;
             }
         }
-        return spolecni;
+        return nejlepsi;
+    }
+
+    /**
+     * Spočítá kolik má analytik společných spolupracovníků s jiným zaměstnancem.
+     *
+     * @param druhy druhý zaměstnanec
+     * @return počet společných spolupracovníků
+     */
+    public int pocetSpolecnychSpolupracovniku(Zamestnanec druhy) {
+        Set<Integer> mojeIds = new HashSet<>();
+        for (Spoluprace s : getSpoluprace()) {
+            mojeIds.add(s.getSpolupracovnik().getId());
+        }
+        Set<Integer> zapocitano = new HashSet<>();
+        int pocet = 0;
+        for (Spoluprace s : druhy.getSpoluprace()) {
+            int id = s.getSpolupracovnik().getId();
+            if (id != this.getId() && mojeIds.contains(id) && zapocitano.add(id)) {
+                pocet++;
+            }
+        }
+        return pocet;
     }
 }
